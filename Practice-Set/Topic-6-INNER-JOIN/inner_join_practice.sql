@@ -243,3 +243,56 @@ GROUP BY
   p.project_name
 ORDER BY
   total_employees DESC;
+
+-- Q22 Show the projects where total hours are more than 250, with the owning department's name, most hours first.
+SELECT
+  p.project_name,
+  d.dept_name,
+  SUM(a.hours) AS total_hours
+FROM
+  projects p
+  JOIN departments d ON p.dept_id = d.dept_id
+  JOIN assignments a ON a.project_id = p.project_id
+GROUP BY
+  p.project_name,
+  d.dept_name
+HAVING
+  SUM(a.hours) > 250
+ORDER BY
+  total_hours DESC;
+
+-- Q23 Show each employee's name, their department name, the project name, and their hours on it.
+SELECT
+  e.name,
+  d.dept_name,
+  p.project_name,
+  a.hours
+FROM
+  employees e
+  JOIN departments d ON e.dept_id = d.dept_id
+  JOIN assignments a ON e.emp_id = a.emp_id
+  JOIN projects p ON p.project_id = a.project_id;
+
+-- Q24 Show the total project hours for each department, based on the employee's department, most first.
+SELECT
+  d.dept_name,
+  SUM(a.hours) AS total_hours
+FROM
+  employees e
+  JOIN departments d ON e.dept_id = d.dept_id
+  JOIN assignments a ON a.emp_id = e.emp_id
+GROUP BY
+  d.dept_name
+ORDER BY
+  total_hours DESC;
+
+-- Q25 Show the employees who work on a project owned by a different department than their own.
+SELECT
+  e.name,
+  p.project_name
+FROM
+  employees e
+  JOIN assignments a ON e.emp_id = a.emp_id
+  JOIN projects p ON a.project_id = p.project_id
+WHERE
+  e.dept_id <> p.dept_id;
