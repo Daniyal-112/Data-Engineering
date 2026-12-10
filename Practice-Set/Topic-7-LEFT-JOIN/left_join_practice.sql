@@ -335,3 +335,56 @@ GROUP BY
   d.dept_name
 ORDER BY
   e.name;
+
+-- Q21 Show the employees who have either no department or no project.
+SELECT
+  e.name,
+  COALESCE(d.dept_name, 'No Department') AS dept_name,
+  COALESCE(p.project_name, 'No Project') AS project_name
+FROM
+  employees e
+  LEFT JOIN departments d ON e.dept_id = d.dept_id
+  LEFT JOIN assignments a ON e.emp_id = a.emp_id
+  LEFT JOIN projects p ON p.project_id = a.project_id
+WHERE
+  d.dept_id IS NULL
+  OR a.emp_id IS NULL;
+
+-- Q22 For each location, show the number of departments and the number of employees, most employees first.
+SELECT
+  d.location,
+  COUNT(DISTINCT d.dept_id) AS no_of_dept,
+  COUNT(e.emp_id) AS total_emp
+FROM
+  departments d
+  LEFT JOIN employees e ON d.dept_id = e.dept_id
+GROUP BY
+  d.location
+ORDER BY
+  total_emp DESC;
+
+-- Q23 For every department, show the number of employees and the number of projects it owns.
+-- Hint: departments → employees aur departments → projects, dono LEFT. Pehle bina DISTINCT chala kar IT ki ginti dekho
+SELECT
+  d.dept_name,
+  COUNT(DISTINCT e.emp_id) AS total_emp,
+  COUNT(DISTINCT p.project_id) AS total_project
+FROM
+  departments d
+  LEFT JOIN employees e ON d.dept_id = e.dept_id
+  LEFT JOIN projects p ON d.dept_id = p.dept_id
+GROUP BY
+  d.dept_name;
+
+-- Q24 Show the total project hours for every department (by the employee's department), showing 0 where there are none, most first.
+SELECT
+  d.dept_name,
+  COALESCE(SUM(a.hours), 0) AS total_hours
+FROM
+  departments d
+  LEFT JOIN employees e ON d.dept_id = e.dept_id
+  LEFT JOIN assignments a ON a.emp_id = e.emp_id
+GROUP BY
+  d.dept_name
+ORDER BY
+  total_hours DESC;
