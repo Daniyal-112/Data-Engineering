@@ -210,3 +210,77 @@ GROUP BY
   d.dept_name
 HAVING
   COUNT(e.emp_id) < 2;
+
+-- Q10 Show every department and its employees who earn more than 80,000. Departments with no such employee must still appear (with NULL).
+SELECT
+  d.dept_name,
+  e.name
+FROM
+  departments d
+  LEFT JOIN employees e ON d.dept_id = e.dept_id
+  AND e.salary > 80000;
+
+-- Q11 For every department, count the employees earning more than 60,000, showing 0 where there are none, highest count first.
+SELECT
+  d.dept_name,
+  COUNT(e.emp_id) AS total_emp
+FROM
+  departments d
+  LEFT JOIN employees e ON d.dept_id = e.dept_id
+  AND e.salary > 60000
+GROUP BY
+  d.dept_name
+ORDER BY
+  total_emp DESC;
+
+-- Q12 Show every department and its employees who joined on or after Jan 1, 2022 (name and join date). Departments with no such employee must still appear.
+SELECT
+  d.dept_name,
+  e.name,
+  e.join_date
+FROM
+  departments d
+  LEFT JOIN employees e ON d.dept_id = e.dept_id
+  AND e.join_date >= '2022-01-01';
+
+-- Q13 Show every project with the number of employees assigned, including 0, most first.
+SELECT
+  p.project_name,
+  COUNT(a.emp_id) AS no_of_emp
+FROM
+  projects p
+  LEFT JOIN assignments a ON p.project_id = a.project_id
+GROUP BY
+  p.project_name
+ORDER BY
+  no_of_emp DESC;
+
+-- Q14 Show the projects that have no one assigned.
+SELECT
+  p.project_name
+FROM
+  projects p
+  LEFT JOIN assignments a ON p.project_id = a.project_id
+WHERE
+  a.emp_id IS NULL;
+
+-- Q15 Show the total hours for every project, showing 0 where there are none, most first.
+SELECT
+  p.project_name,
+  COALESCE(SUM(a.hours), 0) AS total_hours
+FROM
+  projects p
+  LEFT JOIN assignments a ON p.project_id = a.project_id
+GROUP BY
+  p.project_name
+ORDER BY
+  total_hours DESC;
+
+-- Q16 Show every project with the names of the employees working on it, including projects with no one assigned.
+SELECT
+  p.project_name,
+  e.name
+FROM
+  projects p
+  LEFT JOIN assignments a ON p.project_id = a.project_id
+  LEFT JOIN employees e ON e.emp_id = a.emp_id;
