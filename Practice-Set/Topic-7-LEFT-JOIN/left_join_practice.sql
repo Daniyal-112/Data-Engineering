@@ -284,3 +284,54 @@ FROM
   projects p
   LEFT JOIN assignments a ON p.project_id = a.project_id
   LEFT JOIN employees e ON e.emp_id = a.emp_id;
+
+-- Q17 Show every employee with the number of projects they work on, including 0, most first.
+SELECT
+  e.name,
+  COUNT(a.project_id) AS total_project
+FROM
+  employees e
+  LEFT JOIN assignments a ON e.emp_id = a.emp_id
+GROUP BY
+  e.name,
+  e.emp_id
+ORDER BY
+  total_project DESC;
+
+-- Q18 Show the employees who are not assigned to any project.
+SELECT
+  e.name
+FROM
+  employees e
+  LEFT JOIN assignments a ON e.emp_id = a.emp_id
+WHERE
+  a.project_id IS NULL;
+
+-- Q19 Show the total hours for every employee, showing 0 where there are none, most first.
+SELECT
+  e.name,
+  COALESCE(SUM(a.hours), 0) AS total_hours
+FROM
+  employees e
+  LEFT JOIN assignments a ON e.emp_id = a.emp_id
+GROUP BY
+  e.name,
+  e.emp_id
+ORDER BY
+  total_hours DESC;
+
+-- Q20 For every employee, show their name, department name ('No Department' if NULL), and number of projects, sorted by name.
+SELECT
+  e.name,
+  COALESCE(d.dept_name, 'No Department') AS department,
+  COUNT(a.project_id) AS total_project
+FROM
+  employees e
+  LEFT JOIN departments d ON e.dept_id = d.dept_id
+  LEFT JOIN assignments a ON e.emp_id = a.emp_id
+GROUP BY
+  e.emp_id,
+  e.name,
+  d.dept_name
+ORDER BY
+  e.name;
