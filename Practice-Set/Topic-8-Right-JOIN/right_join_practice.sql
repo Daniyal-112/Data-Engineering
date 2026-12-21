@@ -39,3 +39,81 @@ FROM
   RIGHT JOIN employees e ON d.dept_id = e.dept_id
 WHERE
   d.dept_id IS NULL;
+
+-- Q6 Using RIGHT JOIN, show every department with its number of employees, including 0, most first.
+SELECT
+  d.dept_name,
+  COUNT(e.emp_id) AS no_of_emp
+FROM
+  employees e
+  RIGHT JOIN departments d ON e.dept_id = d.dept_id
+GROUP BY
+  d.dept_name
+ORDER BY
+  no_of_emp DESC;
+
+-- Q7 Using RIGHT JOIN, show the total salary for every department, 0 instead of NULL, highest first.
+SELECT
+  d.dept_name,
+  COALESCE(SUM(e.salary), 0) AS total_salary
+FROM
+  employees e
+  RIGHT JOIN departments d ON e.dept_id = d.dept_id
+GROUP BY
+  d.dept_name
+ORDER BY
+  total_salary DESC;
+
+-- Q8 Using RIGHT JOIN with assignments in the FROM clause, show every project with the number of employees assigned, including 0, most first.
+SELECT
+  p.project_name,
+  COUNT(a.emp_id) AS no_of_emp
+FROM
+  assignments a
+  RIGHT JOIN projects p ON a.project_id = p.project_id
+GROUP BY
+  p.project_name
+ORDER BY
+  no_of_emp DESC;
+
+-- Q9 Using RIGHT JOIN, show the projects that have no one assigned.
+-- ANTI-JOIN
+SELECT
+  p.project_name
+FROM
+  assignments a
+  RIGHT JOIN projects p ON a.project_id = p.project_id
+WHERE
+  a.emp_id IS NULL;
+
+-- Q10 Using RIGHT JOIN with assignments in the FROM clause, show every employee with the number of projects they work on, including 0, most first.
+SELECT
+  e.name,
+  COUNT(a.project_id) AS no_of_project
+FROM
+  assignments a
+  RIGHT JOIN employees e ON a.emp_id = e.emp_id
+GROUP BY
+  e.emp_id,
+  e.name
+ORDER BY
+  no_of_project DESC;
+
+-- Q11 Using RIGHT JOIN, show every department and its employees who earn more than 60,000. Departments with no such employee must still appear.
+SELECT
+  d.dept_name,
+  e.name
+FROM
+  employees e
+  RIGHT JOIN departments d ON e.dept_id = d.dept_id
+  AND e.salary > 60000;
+
+-- Q12 Using RIGHT JOIN, show every department and its employees younger than 27 (name and age). Departments with no such employee must still appear.
+SELECT
+  d.dept_name,
+  e.name,
+  e.age
+FROM
+  employees e
+  RIGHT JOIN departments d ON e.dept_id = d.dept_id
+  AND e.age < 27;
