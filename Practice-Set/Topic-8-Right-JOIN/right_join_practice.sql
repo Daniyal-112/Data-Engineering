@@ -117,3 +117,47 @@ FROM
   employees e
   RIGHT JOIN departments d ON e.dept_id = d.dept_id
   AND e.age < 27;
+
+-- Q13 Using only RIGHT JOINs, show every project with the names of the employees working on it, including projects with no one assigned.
+SELECT
+  p.project_name,
+  COALESCE(e.name, 'Not Assigned') AS emp_name
+FROM
+  employees e
+  RIGHT JOIN assignments a ON e.emp_id = a.emp_id
+  RIGHT JOIN projects p ON a.project_id = p.project_id;
+
+-- Q14 Rewrite this LEFT JOIN query as a RIGHT JOIN query. The result must be the same:
+
+-- SELECT d.location, COUNT(e.emp_id) AS total_emp
+-- FROM departments d
+-- LEFT JOIN employees e ON d.dept_id = e.dept_id
+-- GROUP BY d.location
+-- ORDER BY total_emp DESC;
+
+SELECT
+  d.location,
+  COUNT(e.emp_id) AS total_emp
+FROM
+  employees e
+  RIGHT JOIN departments d ON e.dept_id = d.dept_id
+GROUP BY
+  d.location
+ORDER BY
+  total_emp DESC;
+
+-- Q15 Using RIGHT JOIN, show every department with its number of employees and total salary (0 instead of NULL),
+-- but only departments with fewer than 3 employees, including those with 0. Show the fewest employees first.
+SELECT
+  d.dept_name,
+  COUNT(e.emp_id) AS no_of_emp,
+  COALESCE(SUM(e.salary), 0) AS total_salary
+FROM
+  employees e
+  RIGHT JOIN departments d ON e.dept_id = d.dept_id
+GROUP BY
+  d.dept_name
+HAVING
+  COUNT(e.emp_id) < 3
+ORDER BY
+  no_of_emp;
